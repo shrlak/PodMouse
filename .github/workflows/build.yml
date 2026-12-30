@@ -1,0 +1,59 @@
+name: Build
+
+# Pull requests: build and test the app, and keep the disk image with the run.
+# A tag such as v1.0: the same, then publish it as a release. The tag must match the version in build.sh.
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: ./build.sh
+      - name: Make the disk image
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' PodMouse.app/Contents/Info.plist)"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but build.sh says $version"; exit 1
+          fi
+          codesign --verify --deep --strict PodMouse.app
+          mkdir disk
+          ditto PodMouse.app disk/PodMouse.app
+          ln -s /Applications disk/Applications
+          # hdiutil sometimes reports "Resource busy" on hosted runners.
+          for try in 1 2 3; do
+            hdiutil create -volname PodMouse -srcfolder disk -fs HFS+ -format UDZO -ov PodMouse.dmg && break
+            [[ $try == 3 ]] && exit 1
+            sleep 5
+          done
+          hdiutil verify PodMouse.dmg
+          shasum -a 256 PodMouse.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PodMouse
+          path: PodMouse.dmg
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PodMouse
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" PodMouse.dmg --verify-tag --title "PodMouse ${GITHUB_REF_NAME#v}" --notes-file Docs/release-notes.md

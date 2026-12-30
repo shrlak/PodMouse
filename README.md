@@ -8,11 +8,11 @@ Point and click on a Mac with AirPods, in the case or out of it, with a live 3D 
 
 > **Early version.** It passes its tests in simulation and on recorded motion from a real AirPods Pro 3 case. It hasn't been confirmed with AirPods connected yet.
 
-Needs macOS 15 or later and a Mac with Apple silicon.
+**[Download PodMouse](https://github.com/shrlak/PodMouse/releases/latest/download/PodMouse.dmg)**. Needs macOS 15 or later and a Mac with Apple silicon.
 
 ## Start
 
-1. Run `./build.sh`, which needs Xcode, then open `PodMouse.app`. To see it work without AirPods, choose **Play a simulation**.
+1. Open the download, drag PodMouse to Applications and open it. macOS blocks it the first time, because it isn't notarized by Apple: go to System Settings > Privacy & Security and choose **Open Anyway**. To see it work without AirPods, choose **Play a simulation**.
 2. Choose **Turn on**. macOS asks for Accessibility, so PodMouse can move the pointer. Out of the case it also asks for Motion, and in the case for Bluetooth.
 3. **In the case:** leave both AirPods in, choose **Connect the case**, open the lid, then close it when asked. Four short steps teach PodMouse how the sensor sits in your case. It remembers them.
 4. **Out of the case:** put them in your ears and play sound from this Mac. To hold one in your hand instead, choose **Hold an AirPod in your hand**.
@@ -43,7 +43,9 @@ Battery levels appear once the AirPods are connected to this Mac.
 
 ## Build and test
 
-`./build.sh` compiles the app, runs every test and leaves `PodMouse.app` here. After a rebuild macOS may stop accepting the old Accessibility permission: remove PodMouse from that list and add it again.
+`./build.sh`, which needs Xcode, compiles the app, runs every test and leaves `PodMouse.app` here. After a rebuild macOS may stop accepting the old Accessibility permission: remove PodMouse from that list and add it again.
+
+To publish a new version, change the version in `build.sh` and the notes in `Docs/release-notes.md`, then push a matching tag such as `v1.1`. GitHub builds the app, tests it and adds the download to a new release.
 
 The tests use a pretend case and hand, made as shaky as a real one, plus real recordings of an AirPods Pro 3 case. They don't use Bluetooth or move the pointer. Other commands, run from `PodMouse.app/Contents/MacOS/PodMouse`:
 
