@@ -45,7 +45,7 @@ Battery levels appear once the AirPods are connected to this Mac.
 
 `./build.sh`, which needs Xcode, compiles the app, runs every test and leaves `PodMouse.app` here. After a rebuild macOS may stop accepting the old Accessibility permission: remove PodMouse from that list and add it again.
 
-To publish a new version, change the version in `build.sh` and the notes in `Docs/release-notes.md`, then push a matching tag such as `v1.1`. GitHub builds the app, tests it and adds the download to a new release.
+To publish a new version, change the version in `build.sh` and the notes in `Docs/release-notes.md`, then push a matching tag such as `v1.1`, or make a release with that tag on GitHub. GitHub builds the app, tests it and adds the download to the release a few minutes later.
 
 The tests use a pretend case and hand, made as shaky as a real one, plus real recordings of an AirPods Pro 3 case. They don't use Bluetooth or move the pointer. Other commands, run from `PodMouse.app/Contents/MacOS/PodMouse`:
 
