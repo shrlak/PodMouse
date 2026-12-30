@@ -1,0 +1,5 @@
+.DS_Store
+# Made by build.sh, --render and --simulate
+PodMouse.app/
+Pictures/
+PodMouse simulation.mp4
